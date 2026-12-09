@@ -16,7 +16,10 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 // --- Configuración (.env) ---------------------------------------------------
 loadEnv(path.join(ROOT, '.env'));
 const API_KEY = process.env.PLANTNET_API_KEY || '';
-const PROJECT = process.env.PLANTNET_PROJECT || 'all'; // p. ej. 'weurope'
+// Dos zonas de búsqueda: la flora regional (más precisa para plantas silvestres)
+// y todo el mundo (plantas de jardín, de interior o de otros países).
+const PROJECT = process.env.PLANTNET_PROJECT || 'all';
+const REGION_PROJECT = process.env.PLANTNET_REGION_PROJECT || 'k-southwestern-europe';
 const LANG = process.env.PLANTNET_LANG || 'es';
 const PORT = Number(process.env.PORT) || 3000;
 const MOCK = process.env.PLANTNET_MOCK === '1';
@@ -86,6 +89,7 @@ async function handleIdentify(req, res) {
 
   const images = incoming.getAll('images').filter((f) => typeof f === 'object');
   const organs = incoming.getAll('organs').map(String);
+  const project = incoming.get('zone') === 'world' ? PROJECT : REGION_PROJECT;
   if (images.length === 0) return sendJson(res, 400, { error: 'Añade al menos una foto.' });
   if (images.length > MAX_IMAGES) return sendJson(res, 400, { error: `Máximo ${MAX_IMAGES} fotos por consulta.` });
 
@@ -98,7 +102,7 @@ async function handleIdentify(req, res) {
     form.append('images', img, img.name || `foto-${i + 1}.jpg`);
   });
 
-  const apiUrl = new URL(`https://my-api.plantnet.org/v2/identify/${encodeURIComponent(PROJECT)}`);
+  const apiUrl = new URL(`https://my-api.plantnet.org/v2/identify/${encodeURIComponent(project)}`);
   apiUrl.searchParams.set('api-key', API_KEY);
   apiUrl.searchParams.set('lang', LANG);
   apiUrl.searchParams.set('include-related-images', 'true');
@@ -119,7 +123,7 @@ async function handleIdentify(req, res) {
     400: 'Pl@ntNet no aceptó las fotos. Prueba con otras imágenes (JPG o PNG).',
     401: 'La clave de Pl@ntNet no es válida.',
     403: 'La clave de Pl@ntNet no tiene permiso para esta consulta.',
-    404: 'No se ha reconocido ninguna planta. Prueba con una foto más cercana de la hoja o la flor.',
+    404: 'No se ha reconocido ninguna planta.',
     413: 'Las fotos pesan demasiado para Pl@ntNet.',
     414: 'Las fotos pesan demasiado para Pl@ntNet.',
     415: 'Formato de imagen no admitido. Usa JPG o PNG.',
@@ -128,6 +132,7 @@ async function handleIdentify(req, res) {
   console.error('Pl@ntNet respondió', apiRes.status, data?.message || '');
   sendJson(res, apiRes.status === 404 ? 404 : 502, {
     error: messages[apiRes.status] || `Pl@ntNet devolvió un error (${apiRes.status}).`,
+    notFound: apiRes.status === 404,
   });
 }
 

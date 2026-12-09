@@ -43,6 +43,14 @@
       </div>
 
       <ul id="photos" class="photos"></ul>
+
+      <fieldset class="zone">
+        <legend>¿Dónde está la planta?</legend>
+        <label><input type="radio" name="zone" value="region" checked>
+          <span><strong>En el campo</strong><small>Plantas silvestres de España y Portugal. Acierta más.</small></span></label>
+        <label><input type="radio" name="zone" value="world">
+          <span><strong>Jardín o casa</strong><small>Plantas de interior, ornamentales o de otros países.</small></span></label>
+      </fieldset>
     </section>
 
     <button id="identify" class="btn primary big" disabled>2. Identificar planta</button>
@@ -50,9 +58,20 @@
     <section id="status" class="status" hidden role="status" aria-live="polite"></section>
 
     <section id="results" class="results" hidden>
-      <h2>Resultados</h2>
+      <h2 id="results-title">Resultados</h2>
+      <div id="low-confidence" class="notice" hidden></div>
       <ol id="result-list"></ol>
       <p id="remaining" class="muted small"></p>
+    </section>
+
+    <section class="card history">
+      <div class="history-head">
+        <h2>Mis plantas <span class="muted" id="history-count"></span></h2>
+        <button type="button" id="history-clear" class="link-btn" hidden>Borrar todo</button>
+      </div>
+      <label class="check"><input type="checkbox" id="save-location"> Guardar también el lugar donde hago la foto</label>
+      <p id="history-empty" class="hint">Aquí aparecerán las plantas que identifiques. Se guardan solo en este móvil.</p>
+      <ul id="history-list" class="history-list"></ul>
     </section>
   </main>
 

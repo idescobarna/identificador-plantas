@@ -44,7 +44,8 @@ npm run demo
 | Variable | Para qué sirve | Por defecto |
 |---|---|---|
 | `PLANTNET_API_KEY` | Tu clave de Pl@ntNet | — |
-| `PLANTNET_PROJECT` | Flora de referencia: `all`, `weurope`… | `all` |
+| `PLANTNET_PROJECT` | Flora para la opción «Todo el mundo» | `all` |
+| `PLANTNET_REGION_PROJECT` | Flora para la opción «En el campo» | `k-southwestern-europe` |
 | `PLANTNET_LANG` | Idioma de los nombres comunes | `es` |
 | `PORT` | Puerto del servidor | `3000` |
 | `APP_PASSWORD` | Si se rellena, el navegador pide esta contraseña (el usuario da igual) | vacío |
