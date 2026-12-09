@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6b3f">
+  <title>Identificador de plantas</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <img src="icon.svg" alt="" width="32" height="32">
+    <div>
+      <h1>Identificador de plantas</h1>
+      <p class="sub">Haz una foto de la hoja, la flor o el fruto y descubre qué planta es.</p>
+    </div>
+  </header>
+
+  <main>
+    <div id="config-warning" class="notice" hidden>
+      El servidor no tiene configurada la clave de Pl@ntNet. Añádela al archivo <code>.env</code> y reinicia.
+    </div>
+    <div id="mock-notice" class="notice info" hidden>
+      Modo demostración: los resultados son de ejemplo.
+    </div>
+
+    <section class="card">
+      <h2>1. Fotos <span class="muted" id="count">(0/5)</span></h2>
+      <p class="hint">Consejo: una foto cercana y nítida de una sola parte de la planta funciona mejor. Puedes añadir hasta 5 fotos de la misma planta.</p>
+
+      <div class="pick">
+        <label class="btn primary">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>
+          Hacer foto
+          <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="btn">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 12.5V18h16v-3l-4.5-4.5-5 5-3-3L4 16.5ZM8 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
+          Galería
+          <input id="gallery" type="file" accept="image/*" multiple hidden>
+        </label>
+      </div>
+
+      <ul id="photos" class="photos"></ul>
+    </section>
+
+    <button id="identify" class="btn primary big" disabled>2. Identificar planta</button>
+
+    <section id="status" class="status" hidden role="status" aria-live="polite"></section>
+
+    <section id="results" class="results" hidden>
+      <h2>Resultados</h2>
+      <ol id="result-list"></ol>
+      <p id="remaining" class="muted small"></p>
+    </section>
+  </main>
+
+  <footer>
+    Identificación realizada con la <a href="https://my.plantnet.org/" target="_blank" rel="noopener">API de Pl@ntNet</a>.
+    Las fotos se envían a Pl@ntNet solo para identificarlas.
+  </footer>
+
+  <template id="photo-tpl">
+    <li class="photo">
+      <img alt="">
+      <select aria-label="Parte de la planta">
+        <option value="auto">Automático</option>
+        <option value="leaf">Hoja</option>
+        <option value="flower">Flor</option>
+        <option value="fruit">Fruto</option>
+        <option value="bark">Corteza</option>
+        <option value="habit">Planta entera</option>
+      </select>
+      <button type="button" class="remove" aria-label="Quitar foto">×</button>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

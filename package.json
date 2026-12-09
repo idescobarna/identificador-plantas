@@ -1,0 +1,12 @@
+{
+  "name": "identificador-plantas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App web para identificar plantas con la API de Pl@ntNet",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "PLANTNET_MOCK=1 node server.mjs"
+  }
+}
