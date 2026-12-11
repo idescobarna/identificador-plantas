@@ -21,12 +21,18 @@ const els = {
   resultsTitle: $('#results-title'),
   lowConfidence: $('#low-confidence'),
   resultList: $('#result-list'),
+  otherResults: $('#other-results'),
+  otherList: $('#other-list'),
   remaining: $('#remaining'),
   tpl: $('#photo-tpl'),
   historyList: $('#history-list'),
   historyEmpty: $('#history-empty'),
   historyCount: $('#history-count'),
   historyClear: $('#history-clear'),
+  history: $('#history'),
+  lastPlant: $('#last-plant'),
+  lastCard: $('#last-card'),
+  olderTitle: $('#older-title'),
   saveLocation: $('#save-location'),
 };
 
@@ -221,7 +227,13 @@ function showResults(data, { zone, fromHistory = false, date = null } = {}) {
     }
   }
 
-  els.resultList.replaceChildren(...results.map((r, i) => resultItem(r, i === 0)));
+  els.resultList.replaceChildren(resultItem(results[0], true));
+  const others = results.slice(1);
+  els.otherList.replaceChildren(...others.map((r) => resultItem(r, false)));
+  els.otherResults.hidden = others.length === 0;
+  els.otherResults.open = false;
+  els.otherResults.querySelector('summary').textContent =
+    others.length === 1 ? 'Otra posibilidad (1)' : `Otras posibilidades (${others.length})`;
   els.remaining.textContent =
     !fromHistory && data.remaining != null ? `Consultas restantes hoy en tu cuenta de Pl@ntNet: ${data.remaining}` : '';
   els.results.hidden = false;
@@ -372,16 +384,20 @@ async function saveToHistory(data, zone, location) {
 }
 
 function renderHistory() {
-  els.historyList.replaceChildren(...history.map(historyItem));
+  const [last, ...older] = history;
+  els.lastPlant.hidden = !last;
+  els.lastCard.replaceChildren(...(last ? [historyItem(last, true)] : []));
+  els.olderTitle.hidden = older.length === 0;
+  els.historyList.replaceChildren(...older.map((e) => historyItem(e)));
   els.historyEmpty.hidden = history.length > 0;
   els.historyClear.hidden = history.length === 0;
   els.historyCount.textContent = history.length ? `(${history.length})` : '';
 }
 
-function historyItem(entry) {
+function historyItem(entry, big = false) {
   const top = entry.results[0];
-  const li = document.createElement('li');
-  li.className = 'history-item';
+  const li = document.createElement(big ? 'div' : 'li');
+  li.className = big ? 'history-item big' : 'history-item';
 
   const open = document.createElement('button');
   open.type = 'button';
@@ -427,6 +443,28 @@ function historyItem(entry) {
 
   li.append(open, actions);
   return li;
+}
+
+// --- Limpiar pantalla -----------------------------------------------------------
+// Quita las fotos y los resultados y deja a la vista el resumen de "Mis plantas",
+// con la última planta escaneada destacada arriba.
+for (const btn of document.querySelectorAll('.clear-btn')) btn.addEventListener('click', clearScreen);
+
+function clearScreen() {
+  for (const p of photos) URL.revokeObjectURL(p.url);
+  photos.length = 0;
+  render();
+  hideStatus();
+  els.results.hidden = true;
+  els.resultList.replaceChildren();
+  els.otherList.replaceChildren();
+  const target = history.length ? els.history : document.body;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (history.length) {
+    els.lastCard.classList.remove('flash');
+    void els.lastCard.offsetWidth; // reinicia la animación
+    els.lastCard.classList.add('flash');
+  }
 }
 
 els.historyClear.addEventListener('click', () => {

@@ -58,19 +58,37 @@
     <section id="status" class="status" hidden role="status" aria-live="polite"></section>
 
     <section id="results" class="results" hidden>
-      <h2 id="results-title">Resultados</h2>
+      <div class="results-head">
+        <h2 id="results-title">Resultados</h2>
+        <button type="button" class="btn small-btn clear-btn">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>
+          Limpiar
+        </button>
+      </div>
       <div id="low-confidence" class="notice" hidden></div>
       <ol id="result-list"></ol>
+      <details id="other-results" class="others" hidden>
+        <summary></summary>
+        <ol id="other-list"></ol>
+      </details>
       <p id="remaining" class="muted small"></p>
+      <button type="button" class="btn primary big clear-btn">Limpiar y escanear otra planta</button>
     </section>
 
-    <section class="card history">
+    <section class="card history" id="history">
       <div class="history-head">
         <h2>Mis plantas <span class="muted" id="history-count"></span></h2>
         <button type="button" id="history-clear" class="link-btn" hidden>Borrar todo</button>
       </div>
       <label class="check"><input type="checkbox" id="save-location"> Guardar también el lugar donde hago la foto</label>
       <p id="history-empty" class="hint">Aquí aparecerán las plantas que identifiques. Se guardan solo en este móvil.</p>
+
+      <div id="last-plant" class="last-plant" hidden>
+        <p class="label">Última planta escaneada</p>
+        <div id="last-card"></div>
+      </div>
+
+      <p id="older-title" class="label" hidden>Anteriores</p>
       <ul id="history-list" class="history-list"></ul>
     </section>
   </main>
